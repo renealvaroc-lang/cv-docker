@@ -1,0 +1,50 @@
+services:
+
+  database:
+    image: mysql:8.0
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    container_name: cv_database
+    restart: always
+
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+    networks:
+      - cv_network
+
+  backend:
+    image: renealvaro/chavez-backend:v1
+    container_name: cv_backend
+    restart: always
+
+    depends_on:
+      - database
+
+    ports:
+      - "4000:4000"
+
+    networks:
+      - cv_network
+
+  frontend:
+    image: renealvaro/chavez-frontend:v1
+    container_name: cv_frontend
+
+    depends_on:
+      - backend
+
+    ports:
+      - "3000:80"
+
+    networks:
+      - cv_network
+
+volumes:
+  mysql_data:
+
+networks:
+  cv_network:
